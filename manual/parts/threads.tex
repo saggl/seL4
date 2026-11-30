@@ -634,6 +634,10 @@ Fault status register (FSR). Contains information about the cause of the fault. 
 \caption{\label{tbl:vm_fault_result_arm} VM Fault outcome on all architectures.}
 \end{table}
 
+If the seL4 fault handler on RISC-V receives an FSR value of 5, we know that
+the fault happened during a load operation. But we don't know if it was a
+load page fault or a load access fault because the kernel maps both to the
+same value.
 
 \subsection{Arm Virtualisation Faults}
 \label{sec:arm-virt-fault}
