@@ -422,7 +422,6 @@ static BOOT_CODE bool_t try_init_kernel(
 
     /* convert the remaining free memory into UT objects and provide the caps */
     if (!create_untypeds(root_cnode_cap)) {
-        printf("ERROR: could not create untypteds for kernel image boot memory\n");
         return false;
     }
 
