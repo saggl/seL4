@@ -11,6 +11,7 @@
 #include <machine/registerset.h>
 #include <model/statedata.h>
 #include <object/domain.h>
+#include <object/objecttype.h>
 #include <arch/machine.h>
 #include <arch/kernel/boot.h>
 #include <arch/kernel/vspace.h>
@@ -841,6 +842,21 @@ BOOT_CODE bool_t create_untypeds(cap_t root_cnode_cap)
                    " [%"SEL4_PRIx_word"..%"SEL4_PRIx_word") failed\n",
                    (unsigned int)i, reg.start, reg.end);
             return false;
+        }
+    }
+
+    /* Check every pair across all regions. The BootInfo untyped cap limit
+     * bounds the number of pairs. Aligned power-of-two blocks overlap only
+     * if one contains the other, so check containment in both directions.
+     */
+    slot_ptr_t slots = SLOT_PTR(pptr_of_cap(root_cnode_cap), 0);
+    for (seL4_SlotPos i = first_untyped_slot; i < ndks_boot.slot_pos_cur; i++) {
+        for (seL4_SlotPos j = first_untyped_slot; j < i; j++) {
+            if (sameRegionAs(slots[i].cap, slots[j].cap) || sameRegionAs(slots[j].cap, slots[i].cap)) {
+                printf("Kernel init: Overlapping untyped caps in slots %"SEL4_PRIu_word" and %"SEL4_PRIu_word"\n",
+                       j, i);
+                return false;
+            }
         }
     }
 
